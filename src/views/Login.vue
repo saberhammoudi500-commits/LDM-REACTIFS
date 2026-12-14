@@ -2,13 +2,21 @@
 import { ref } from 'vue'
 import { supabase } from '../supabase'
 
+const mode = ref('login')        // 'login' | 'signup'
 const email = ref('')
 const password = ref('')
+const password2 = ref('')
 const erreur = ref('')
+const info = ref('')
 const occupe = ref(false)
 
+function basculer() {
+  mode.value = mode.value === 'login' ? 'signup' : 'login'
+  erreur.value = ''; info.value = ''; password2.value = ''
+}
+
 async function seConnecter() {
-  erreur.value = ''
+  erreur.value = ''; info.value = ''
   if (!email.value.trim() || !password.value) { erreur.value = 'E-mail et mot de passe requis.'; return }
   occupe.value = true
   const res = await supabase.auth.signInWithPassword({ email: email.value.trim(), password: password.value })
@@ -16,11 +24,43 @@ async function seConnecter() {
   if (res.error) {
     erreur.value = res.error.message === 'Invalid login credentials'
       ? 'E-mail ou mot de passe incorrect.'
-      : res.error.message
+      : (res.error.message === 'Email not confirmed'
+        ? 'Compte non confirmé — vérifie ta boîte mail et clique le lien de confirmation.'
+        : res.error.message)
     return
   }
   // App.vue capte la session via onAuthStateChange
 }
+
+async function creerCompte() {
+  erreur.value = ''; info.value = ''
+  const mail = email.value.trim()
+  if (!mail || !password.value) { erreur.value = 'E-mail et mot de passe requis.'; return }
+  if (password.value.length < 6) { erreur.value = 'Le mot de passe doit faire au moins 6 caractères.'; return }
+  if (password.value !== password2.value) { erreur.value = 'Les deux mots de passe ne correspondent pas.'; return }
+  occupe.value = true
+  const res = await supabase.auth.signUp({
+    email: mail,
+    password: password.value,
+    options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL },
+  })
+  occupe.value = false
+  if (res.error) {
+    erreur.value = /already registered|already exists/i.test(res.error.message)
+      ? 'Un compte existe déjà avec cet e-mail — connecte-toi.'
+      : res.error.message
+    return
+  }
+  if (res.data && res.data.session) {
+    // confirmation e-mail désactivée → connecté directement (App.vue prend le relais)
+    return
+  }
+  // confirmation e-mail activée → compte créé, en attente de validation
+  info.value = 'Compte créé ✅ — un e-mail de confirmation t\'a été envoyé. Clique le lien, puis connecte-toi.'
+  mode.value = 'login'; password2.value = ''
+}
+
+function valider() { mode.value === 'login' ? seConnecter() : creerCompte() }
 </script>
 
 <template>
@@ -43,19 +83,29 @@ async function seConnecter() {
         <circle cx="280" cy="324" r="7" fill="#fff" opacity="0.9" />
       </svg>
       <h1>Réactifs — Contrôle qualité</h1>
-      <p class="lg-sub">Connecte-toi pour accéder à l'inventaire.</p>
+      <p class="lg-sub">{{ mode === 'login' ? "Connecte-toi pour accéder à l'inventaire." : 'Crée ton compte pour accéder à l\'inventaire.' }}</p>
 
       <label>E-mail
-        <input v-model="email" type="email" autocomplete="username" placeholder="ton@email.com" @keyup.enter="seConnecter" />
+        <input v-model="email" type="email" autocomplete="username" placeholder="ton@email.com" @keyup.enter="valider" />
       </label>
       <label>Mot de passe
-        <input v-model="password" type="password" autocomplete="current-password" placeholder="••••••••" @keyup.enter="seConnecter" />
+        <input v-model="password" type="password" :autocomplete="mode === 'login' ? 'current-password' : 'new-password'" placeholder="••••••••" @keyup.enter="valider" />
+      </label>
+      <label v-if="mode === 'signup'">Confirme le mot de passe
+        <input v-model="password2" type="password" autocomplete="new-password" placeholder="••••••••" @keyup.enter="valider" />
       </label>
 
       <p v-if="erreur" class="lg-err">{{ erreur }}</p>
+      <p v-if="info" class="lg-info">{{ info }}</p>
 
-      <button class="lg-btn" :disabled="occupe" @click="seConnecter">{{ occupe ? 'Connexion…' : 'Se connecter' }}</button>
-      <p class="lg-note">Mêmes identifiants que ProdTrack.</p>
+      <button class="lg-btn" :disabled="occupe" @click="valider">
+        {{ occupe ? 'Patiente…' : (mode === 'login' ? 'Se connecter' : 'Créer mon compte') }}
+      </button>
+
+      <p class="lg-switch">
+        <template v-if="mode === 'login'">Pas encore de compte ? <button type="button" @click="basculer">Créer un compte</button></template>
+        <template v-else>Déjà un compte ? <button type="button" @click="basculer">Se connecter</button></template>
+      </p>
     </div>
   </div>
 </template>
@@ -70,7 +120,9 @@ async function seConnecter() {
 .lg-card input { font-size: 14px; padding: 10px 12px; border: 1px solid #d7ded9; border-radius: 10px; color: #0f172a; }
 .lg-card input:focus { outline: 2px solid #059669; outline-offset: 0; border-color: #059669; }
 .lg-err { background: #fde3e3; color: #991b1b; font-size: 12.5px; font-weight: 650; padding: 8px 11px; border-radius: 9px; margin: 2px 0 12px; text-align: left; }
+.lg-info { background: #d6f3e7; color: #047857; font-size: 12.5px; font-weight: 650; padding: 8px 11px; border-radius: 9px; margin: 2px 0 12px; text-align: left; }
 .lg-btn { width: 100%; font-size: 14px; font-weight: 750; border: none; border-radius: 11px; padding: 12px; cursor: pointer; background: linear-gradient(135deg, #10b981, #047857); color: #fff; }
 .lg-btn:disabled { opacity: .6; cursor: default; }
-.lg-note { font-size: 11px; color: #94a3b8; font-weight: 600; margin: 14px 0 0; }
+.lg-switch { font-size: 12px; color: #64748b; font-weight: 600; margin: 16px 0 0; }
+.lg-switch button { background: none; border: none; color: #047857; font-weight: 800; cursor: pointer; font-size: 12px; padding: 0; text-decoration: underline; }
 </style>

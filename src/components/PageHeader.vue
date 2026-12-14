@@ -21,23 +21,18 @@ const accent = computed(() => TONES[props.tone] || props.tone)
         <svg class="ph-logo" viewBox="0 0 512 512" aria-hidden="true">
           <defs>
             <linearGradient id="phLogoBg" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#6366f1"/>
-              <stop offset="1" stop-color="#4338ca"/>
+              <stop offset="0" stop-color="#10b981"/>
+              <stop offset="1" stop-color="#047857"/>
             </linearGradient>
-            <clipPath id="phLogoCap"><rect x="106" y="130" width="300" height="58" rx="29"/></clipPath>
           </defs>
           <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#phLogoBg)"/>
-          <g fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="140" y1="188" x2="140" y2="250"/>
-            <line x1="372" y1="188" x2="372" y2="250"/>
-            <path d="M78 250 Q140 312 202 250"/>
-            <path d="M310 250 Q372 312 434 250"/>
-            <line x1="182" y1="392" x2="330" y2="392"/>
+          <path d="M206 322 L184 372 Q174 396 200 396 H312 Q338 396 328 372 L306 322 Z" fill="#fff" opacity="0.95"/>
+          <g fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="200" y1="150" x2="312" y2="150"/>
+            <path d="M230 160 V236 L164 372 Q152 404 188 404 H324 Q360 404 348 372 L282 236 V160"/>
           </g>
-          <rect x="243" y="176" width="26" height="206" rx="13" fill="#fff"/>
-          <rect x="106" y="130" width="300" height="58" rx="29" fill="#fff"/>
-          <rect x="256" y="130" width="150" height="58" fill="#c7d2fe" clip-path="url(#phLogoCap)"/>
-          <rect x="252" y="130" width="8" height="58" fill="#4338ca" opacity="0.35"/>
+          <circle cx="242" cy="298" r="11" fill="#fff"/>
+          <circle cx="280" cy="324" r="7" fill="#fff" opacity="0.9"/>
         </svg>
         <span class="ph-ttl">{{ title }}</span>
       </h1>
@@ -50,7 +45,7 @@ const accent = computed(() => TONES[props.tone] || props.tone)
 <style scoped>
 .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 4px 0 20px; }
 .ph-title { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; line-height: 1.1; }
-.ph-logo { width: 42px; height: 42px; margin-right: 13px; flex-shrink: 0; border-radius: 11px; box-shadow: 0 2px 6px rgba(67,56,202,.28); }
+.ph-logo { width: 42px; height: 42px; margin-right: 13px; flex-shrink: 0; border-radius: 11px; box-shadow: 0 2px 6px rgba(5,150,105,.28); }
 .ph-ttl { min-width: 0; }
 .ph-sub { margin: 6px 0 0; color: #64748b; font-size: 14px; max-width: 900px; }
 .ph-actions { display: flex; align-items: flex-end; gap: 12px; }
